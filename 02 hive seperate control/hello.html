@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Pico W LED Control</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f2f2;
+    text-align:center;
+    margin-top:100px;
+}
+
+h1{
+    color:#333;
+}
+
+button{
+    width:180px;
+    height:70px;
+    font-size:24px;
+    margin:20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    color:white;
+}
+
+.on{
+    background:green;
+}
+
+.off{
+    background:red;
+}
+
+#status{
+    margin-top:30px;
+    font-size:20px;
+    color:blue;
+}
+</style>
+
+<!-- Paho MQTT Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+<!-- https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js -->
+
+
+</head>
+
+<body>
+
+<h1>Raspberry Pi Pico W LED Control</h1>
+
+<button class="on" onclick="ledOn()">LED ON</button>
+
+<button class="off" onclick="ledOff()">LED OFF</button>
+
+<p id="status">Connecting...</p>
+
+<script>
+
+// HiveMQ Cloud Details
+const broker = "3e3ad36613ca4d72abe952de4bc8014c.s1.eu.hivemq.cloud";
+const port = 8884;
+
+const username = "shelj";
+const password = "hello123";
+
+const topic = "pico/led";
+
+// Create MQTT Client
+const client = new Paho.MQTT.Client(
+    broker,
+    port,
+    "WebClient_" + Math.random()
+);
+
+// Connect to HiveMQ
+client.connect({
+    userName: username,
+    password: password,
+    useSSL: true,
+
+    onSuccess: function () {
+        document.getElementById("status").innerHTML =
+        "✅ Connected to HiveMQ";
+    },
+
+    onFailure: function (error) {
+        document.getElementById("status").innerHTML =
+        "❌ Connection Failed";
+        console.log(error);
+    }
+});
+
+// LED ON
+function ledOn(){
+
+    let message = new Paho.MQTT.Message("ON");
+    message.destinationName = topic;
+
+    client.send(message);
+
+    document.getElementById("status").innerHTML =
+    "LED ON Command Sent";
+}
+
+// LED OFF
+function ledOff(){
+
+    let message = new Paho.MQTT.Message("OFF");
+    message.destinationName = topic;
+
+    client.send(message);
+
+    document.getElementById("status").innerHTML =
+    "LED OFF Command Sent";
+}
+
+</script>
+
+</body>
+</html>
